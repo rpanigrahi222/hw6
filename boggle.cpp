@@ -94,6 +94,38 @@ std::set<std::string> boggle(const std::set<std::string>& dict, const std::set<s
 bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board, 
 								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
-//add your solution here!
+	// Out of bounds: this ray ends here, no word found.
+	// (Boards here are square, but check the row length too so a
+	// rectangular board would also work.)
+	if (r >= board.size() || c >= board[r].size()) {
+		return false;
+	}
 
+	// Extend the word with the letter at the current position.
+	// (word is passed by value, so backtracking is automatic.)
+	word += board[r][c];
+
+	// If the word so far is a prefix of some longer word, keep going
+	// in the same direction.
+	bool longerFound = false;
+	if (prefix.find(word) != prefix.end()) {
+		longerFound = boggleHelper(dict, prefix, board, word, result,
+		                           r + dr, c + dc, dr, dc);
+	}
+
+	// A longer word was found down this ray: only the longest word
+	// is inserted, so do NOT insert the current (shorter) word.
+	if (longerFound) {
+		return true;
+	}
+
+	// No longer word exists along this ray: if the current word is a
+	// dictionary word, it is the longest word on this ray.
+	if (dict.find(word) != dict.end()) {
+		result.insert(word);
+		return true;
+	}
+
+	// Neither a word nor a prefix of a longer word: stop here.
+	return false;
 }
